@@ -1,0 +1,45 @@
+name: Build GhostLock 5.10
+
+on:
+  push:
+    branches: ["5.10"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build sunstone package
+        run: sh ./makedist.sh
+        env:
+          PROJECT: sunstone
+
+      - name: Upload sunstone package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghostlock-sunstone
+          path: dist/ghostlock-sunstone-*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Build karat package
+        run: sh ./makedist.sh
+        env:
+          PROJECT: karat
+
+      - name: Upload karat package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghostlock-karat
+          path: dist/ghostlock-karat-*.zip
+          if-no-files-found: error
+          compression-level: 0
